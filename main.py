@@ -152,6 +152,15 @@ def check_recipe(text):
     return {"chars": n, "steps": steps, "protein_g": protein}
 
 
+def build_entry_text():
+    """Return the entry text exactly as the recipe constant holds it.
+
+    One place assembles the text the checks and the writer share, so
+    the validated text and the written text can never drift apart.
+    """
+    return RECIPE
+
+
 def write_entry(output_dir=OUTPUT_DIR):
     """Validate the recipe and write it to entry.txt, mode 0644.
 
@@ -159,11 +168,12 @@ def write_entry(output_dir=OUTPUT_DIR):
     collects outputs as another user than the one the program runs
     as, so a 0600 file would fail to be read.
     """
-    info = check_recipe(RECIPE)
+    text = build_entry_text()
+    info = check_recipe(text)
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write(RECIPE + "\n")
+        handle.write(text + "\n")
     os.chmod(path, 0o644)
     return path, info
 
